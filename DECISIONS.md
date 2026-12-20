@@ -1,0 +1,9 @@
+# Decisions (Assignment 1 - Go Basics, SE-2536)
+
+Checkpoint note: I missed the in-person practice checkpoint, so all checks below were run as a self-check (go run ., go vet ./..., duplicate book ID error, missing book borrow error, 3-4-5 triangle output, bank deposit 0 and over-balance withdrawal rejection).
+
+1. Map vs slice: Library in library/library.go uses map[string]Book for O(1) lookup and duplicate-ID checks by ID, while BankAccount in ank/bank.go uses []string (Transactions) to preserve append-only chronological order. Swapping them would break transaction ordering or force linear scans on book IDs.
+2. Pointer receiver: (*Library).AddBook, (*Library).BorrowBook, (*Library).ReturnBook, (*Company).AddEmployee, (*BankAccount).Deposit, and (*BankAccount).Withdraw require pointer receivers to mutate maps, balances, and slices. With a value receiver, changes to Balance or Append on a copied slice header would be lost outside the call; I verified this through go vet ./... and interactive menu checks.
+3. Polymorphism in company: Company in company/company.go stores map[uint64]Employee and calls e.GetDetails() inside ListEmployees(). Go dispatches to FullTimeEmployee.GetDetails or PartTimeEmployee.GetDetails via the interface table without type switches.
+4. Change request (not implemented): To preserve insertion order for ListAvailableBooks(), I would add an order []string slice (or []Book) to Library alongside ooks map[string]Book and append IDs in AddBook. The map would stay for O(1) existence and borrow checks, while listing would iterate order.
+5. Self-check findings: The self-check caught a UTF-8 BOM in go.mod (unexpected input character '\ufeff'), which I fixed before committing go.mod and DECISIONS.md in this final commit.
